@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#203c35">
+  <meta name="description" content="Hafta: cihazında saklanan planlar, kişisel saat ve uygulama içi alarmlarla haftalık planlayıcın.">
+  <title>Hafta — Kendine zaman ayır.</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23203c35'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='46' fill='%23e7eece'%3Eh%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="core.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./" aria-label="Hafta ana sayfa"><span class="brand-icon">h<span>•</span></span> hafta<span class="brand-dot">.</span></a>
+    <p class="side-caption">DAHA AZ KOŞUŞTURMA.<br>DAHA ÇOK SANA ZAMAN.</p>
+    <nav aria-label="Görünüm">
+      <button class="nav-item active" id="week-nav"><span>▦</span> Haftalık planım <span class="nav-arrow">↗</span></button>
+      <button class="nav-item" id="today-nav"><span>◷</span> Bugüne git</button>
+      <button class="nav-item" id="clock-settings"><span>◴</span> Saat ayarları</button>
+    </nav>
+    <div class="side-bottom">
+      <div class="local-badge"><span></span> Sana ait bir alan</div>
+      <p>Planların bu tarayıcıda, bu cihazda saklanır.</p>
+      <button class="text-button" id="export">Yedek indir <span>↓</span></button>
+      <button class="text-button" id="import-button">Yedekten yükle <span>↑</span></button>
+      <input type="file" id="import" accept="application/json,.json" hidden>
+      <div class="side-footer">HAFTA <span>v1.0 · Açık kaynak</span></div>
+    </div>
+  </aside>
+  <main>
+    <header class="topbar"><span>KİŞİSEL PLANLAYICIN</span><span class="today-label" id="today-label"></span></header>
+    <section class="intro">
+      <div><div class="eyebrow"><span class="tiny-line"></span> HER HAFTA, YENİ BİR SAYFA</div><h1>Kendine zaman ayır<span>.</span></h1><p>Biraz plan, biraz boşluk. Haftanı kendi ritminde yaşa.</p></div>
+      <button class="primary" id="add"><span>＋</span> Yeni plan</button>
+    </section>
+    <section class="overview" aria-label="Hafta özeti">
+      <article class="clock-card"><div class="card-top"><span>ŞU AN, TAM BURADA</span><span class="live-dot">CANLI</span></div><div class="clock-body"><div><div id="live-time" class="live-time" aria-label="Güncel saat">00:00<span>:00</span></div><div id="clock-zone" class="clock-zone"></div></div><svg class="analog" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M50 9v5M91 50h-5M50 91v-5M9 50h5"/><line id="hour-hand" x1="50" y1="50" x2="50" y2="28"/><line id="minute-hand" x1="50" y1="50" x2="50" y2="17"/><line id="second-hand" x1="50" y1="57" x2="50" y2="16"/><circle cx="50" cy="50" r="2" class="center"/></svg></div><div class="clock-foot"><span id="clock-date"></span><button id="clock-edit" aria-label="Saati özelleştir">↗</button></div></article>
+      <article class="progress-card"><div class="card-top"><span>BU HAFTANIN RİTMİ</span><span>↗</span></div><div class="progress-body"><strong id="done-count">0<span> / 0</span></strong><span>plan<br>tamamlandı</span><div class="progress-ring" id="progress-ring"><span id="percent">0%</span></div></div><div class="progress-track"><div id="progress-bar"></div></div><p id="progress-note">Küçük bir planla başlayabilirsin.</p></article>
+      <article class="next-card"><div class="card-top"><span>SIRADAKİ ALARMIN</span><span>♧</span></div><div id="next-alarm" class="next-content"></div><button class="sound-button" id="sound-toggle">◉ Alarm sesini aç</button></article>
+    </section>
+    <section class="planner" aria-label="Haftalık plan">
+      <div class="planner-toolbar"><div class="week-title"><h2 id="week-range"></h2><span id="week-number"></span></div><div class="week-controls"><button id="prev-week" aria-label="Önceki hafta">←</button><button id="this-week">Bu hafta</button><button id="next-week" aria-label="Sonraki hafta">→</button></div></div>
+      <div class="planner-filters"><div class="filters" aria-label="Planları filtrele"><button data-filter="all" class="selected" aria-pressed="true">Tüm planlar <span id="total-count">0</span></button><button data-filter="pending" aria-pressed="false">Yapılacaklar</button><button data-filter="done" aria-pressed="false">Tamamlananlar</button></div><div class="legend"><span class="dot work"></span> İş & okul <span class="dot personal"></span> Kişisel <span class="dot health"></span> İyi yaşam</div></div>
+      <div class="week-grid" id="week-grid"></div>
+      <div class="planner-foot"><span><span class="dot today-dot"></span> Bugün için küçük bir adım yeter.</span><span id="save-status" role="status">Değişiklikler otomatik kaydedilir</span></div>
+    </section>
+    <footer class="page-footer"><span>Her şeyi yetiştirmek zorunda değilsin.</span><span>Alarmlar uygulama açıkken çalışır. Cihaz uyurken gecikebilir.</span></footer>
+  </main>
+  <dialog id="task-dialog"><form id="task-form"><div class="dialog-heading"><div><span class="eyebrow">HAFTANA BİR YER AÇ</span><h2 id="task-dialog-title">Yeni plan</h2></div><button type="button" class="close" data-close="task-dialog" aria-label="Kapat">×</button></div><label>Ne planlıyorsun?<input name="title" maxlength="100" required placeholder="Örn. 20 dakika kitap oku" autocomplete="off"></label><div class="form-row"><label>Gün<input type="date" name="date" required></label><label>Saat<input type="time" name="time" required value="09:00"></label></div><div class="form-row"><label>Süre<select name="duration"><option value="15">15 dakika</option><option value="30" selected>30 dakika</option><option value="60">1 saat</option><option value="90">1,5 saat</option><option value="120">2 saat</option></select></label><label>Kategori<select name="category"><option value="work">İş & okul</option><option value="personal">Kişisel</option><option value="health">İyi yaşam</option></select></label></div><label>Not <span class="optional">(isteğe bağlı)</span><textarea name="note" maxlength="500" rows="3" placeholder="Aklında kalmasını istediğin bir şey…"></textarea></label><label class="checkbox-label"><input type="checkbox" name="alarm" checked><span>Vakti gelince uygulama içinde hatırlat</span></label><p class="form-hint">Plan saatleri cihazının yerel saat dilimine göredir. Alarm için uygulamayı açık tut.</p><div class="dialog-actions"><button type="button" class="danger" id="delete-task" hidden>Planı sil</button><button type="button" class="secondary" data-close="task-dialog">Vazgeç</button><button class="primary" type="submit">Planı kaydet ↗</button></div></form></dialog>
+  <dialog id="settings-dialog"><form id="settings-form"><div class="dialog-heading"><div><span class="eyebrow">SENİN RİTMİN</span><h2>Saatini özelleştir</h2></div><button class="close" type="button" data-close="settings-dialog" aria-label="Kapat">×</button></div><label>Saatin adı<input name="clockName" maxlength="40" placeholder="Benim zamanım"></label><label>Saat dilimi<select name="zone"><option value="local">Cihazın yerel saati</option><option value="Europe/Istanbul">İstanbul</option><option value="Europe/London">Londra</option><option value="Europe/Berlin">Berlin</option><option value="America/New_York">New York</option><option value="Asia/Tokyo">Tokyo</option><option value="UTC">UTC</option></select></label><label class="checkbox-label"><input name="seconds" type="checkbox" checked>Saniyeleri göster</label><p class="form-hint">Bu ayar yalnızca saat kartını değiştirir. Planlar ve alarmlar cihazının yerel saatini kullanır.</p><div class="dialog-actions"><button class="primary" type="submit">Ayarları kaydet ↗</button></div></form></dialog>
+  <dialog id="alarm-dialog" class="alarm-dialog"><span class="alarm-symbol">◷</span><div class="eyebrow">KENDİNE AYIRDIĞIN ZAMAN GELDİ</div><h2 id="alarm-title"></h2><p id="alarm-detail"></p><div class="alarm-actions"><button class="secondary" id="snooze">5 dakika ertele</button><button class="primary" id="dismiss-alarm">Tamam, gördüm</button></div></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

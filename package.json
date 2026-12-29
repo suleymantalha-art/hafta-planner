@@ -1,0 +1,12 @@
+{
+  "name": "hafta-planner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yerel kayıt, kişisel saat ve uygulama içi alarmlarla haftalık planlayıcı.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/core.test.js"
+  },
+  "engines": { "node": ">=18" }
+}
