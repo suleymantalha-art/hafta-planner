@@ -1,0 +1,13 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {dateKey,weekStart,addDays,scheduledAt,isDue,validData}=require('../core.js');
+const task=()=>({id:'a',title:'Kitap oku',date:'2026-12-28',time:'14:00',duration:30,category:'personal',alarm:true,done:false,note:'',firedAt:null,snoozeUntil:null});
+test('Pazar günü, önceki pazartesi başlayan haftaya aittir',()=>assert.equal(dateKey(weekStart(new Date(2027,0,3,8))),'2026-12-28'));
+test('Hafta gezintisi yıl sınırını geçer',()=>assert.equal(dateKey(addDays(weekStart(new Date(2026,11,28)),7)),'2027-01-04'));
+test('Alarm zamanı yerel tarih ve saat ile eşleşir',()=>{const t=task(),d=new Date(scheduledAt(t));assert.equal(d.getHours(),14);assert.equal(dateKey(d),t.date);});
+test('Alarm tam zamanında tetiklenir; erken tetiklenmez',()=>{const t=task(),at=scheduledAt(t);assert.equal(isDue(t,at-1),false);assert.equal(isDue(t,at),true);});
+test('Tamamlanan, kapalı veya çalmış alarm tekrar tetiklenmez',()=>{const t=task(),at=scheduledAt(t);for(const patch of [{done:true},{alarm:false},{firedAt:at}])assert.equal(isDue({...t,...patch},at),false);});
+test('Erteleme yeniden yükleme sonrasında da yeni zamanı kullanır',()=>{const t=task(),at=scheduledAt(t);t.snoozeUntil=at+300000;const restored=JSON.parse(JSON.stringify(t));assert.equal(isDue(restored,at+299999),false);assert.equal(isDue(restored,at+300000),true);});
+test('Son 24 saatte geciken alarm gösterilir; daha eskisi gösterilmez',()=>{const t=task(),at=scheduledAt(t);assert.equal(isDue(t,at+3600000),true);assert.equal(isDue(t,at+86400001),false);});
+test('Yedek geçerliliği tarih, saat ve benzersiz kimlikleri kontrol eder',()=>{const t=task();assert.equal(validData({version:1,tasks:[t]}),true);for(const patch of [{date:'2026-02-30'},{time:'24:10'},{title:'  '},{category:'unknown'},{snoozeUntil:'x'}])assert.equal(validData({version:1,tasks:[{...t,...patch}]}),false);assert.equal(validData({version:1,tasks:[t,t]}),false);});
